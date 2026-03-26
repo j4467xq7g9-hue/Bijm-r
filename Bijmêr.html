@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Sakar's Neumorphic Calculator</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
+        :root {
+            --bg: #1e1e1e;
+            --calc-bg: #1e1e1e;
+            --btn-dark: #2c2c2c;
+            --btn-light: #6a6a6a;
+            --btn-accent: #f1a33c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--bg);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .calculator-frame {
+            width: 100%;
+            max-width: 400px;
+            background: #252525;
+            border-radius: 40px;
+            padding: 20px;
+            box-shadow: 20px 20px 60px #1a1a1a, -20px -20px 60px #222222;
+        }
+
+        /* Display - Fixed to show history */
+        .display-area {
+            background: #222;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: right;
+            margin-bottom: 25px;
+            min-height: 150px;
+            position: relative;
+            box-shadow: inset 5px 5px 10px #1c1c1c, inset -5px -5px 10px #282828;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end; /* Keeps the main numbers at the bottom */
+        }
+
+        /* NEW: The small text that moves up */
+        .history {
+            color: #888888;
+            font-size: 24px;
+            min-height: 30px;
+            margin-bottom: 5px;
+        }
+
+        .display-area input {
+            width: 100%;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 70px;
+            font-weight: 400;
+            text-align: right;
+            -webkit-user-select: none; user-select: none;
+        }
+
+        /* Buttons Grid */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .btn {
+            background: var(--btn-dark);
+            border: none;
+            border-radius: 50%;
+            height: 70px;
+            font-size: 30px;
+            font-weight: 500;
+            color: white;
+            cursor: pointer;
+            box-shadow: 5px 5px 10px #1a1a1a, -5px -5px 10px #222222;
+            transition: all 0.1s ease;
+        }
+        .btn:active {
+            box-shadow: inset 5px 5px 10px #1a1a1a, inset -5px -5px 10px #222222;
+            font-size: 28px;
+        }
+        
+        /* Special Button Colors */
+        .btn.light { background: var(--btn-light); }
+        .btn.accent { background: var(--btn-accent); }
+
+        .btn.zero {
+            grid-column: span 2;
+            border-radius: 35px;
+            text-align: left;
+            padding-left: 28px;
+        }
+
+        /* KURDISTANI MESSAGE STYLE */
+        .kurdish-message {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            font-size: 19px;
+            font-weight: bold;
+            background: linear-gradient(to right, #ed1c24, #ffc900, #239f40);
+            -webkit-background-clip: text;
+            color: transparent;
+            opacity: 0;
+            filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.5));
+        }
+
+        @keyframes cycleFade {
+            0% { opacity: 0; transform: translateY(8px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-8px); }
+        }
+        
+        /* Footer/Credit */
+        .footer {
+            margin-top: 25px;
+            text-align: center;
+        }
+        .footer a {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #666;
+            transition: color 0.3s;
+        }
+        .footer a:hover { color: white; }
+        .footer svg { width: 18px; fill: currentColor; }
+        .footer span { font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-frame">
+        <!-- Display -->
+        <div class="display-area">
+            <div class="history" id="history"></div> <!-- NEW HISTORY TEXT -->
+            <input type="text" id="display" readonly>
+            <div class="kurdish-message" id="kurdishMessage"></div>
+        </div>
+        
+        <!-- Buttons -->
+        <div class="buttons">
+            <button class="btn light" onclick="clearDisplay(); playClick();">AC</button>
+            <button class="btn light" onclick="appendValue('**'); playClick();">^</button>
+            <button class="btn light" onclick="squareRoot(); playClick();">√</button>
+            <button class="btn accent" onclick="appendValue('/'); playClick();">÷</button>
+            
+            <button class="btn" onclick="appendValue('7'); playClick();">7</button>
+            <button class="btn" onclick="appendValue('8'); playClick();">8</button>
+            <button class="btn" onclick="appendValue('9'); playClick();">9</button>
+            <button class="btn accent" onclick="appendValue('*'); playClick();">×</button>
+            
+            <button class="btn" onclick="appendValue('4'); playClick();">4</button>
+            <button class="btn" onclick="appendValue('5'); playClick();">5</button>
+            <button class="btn" onclick="appendValue('6'); playClick();">6</button>
+            <button class="btn accent" onclick="appendValue('-'); playClick();">-</button>
+            
+            <button class="btn" onclick="appendValue('1'); playClick();">1</button>
+            <button class="btn" onclick="appendValue('2'); playClick();">2</button>
+            <button class="btn" onclick="appendValue('3'); playClick();">3</button>
+            <button class="btn accent" onclick="appendValue('+'); playClick();">+</button>
+            
+            <button class="btn zero" onclick="appendValue('0'); playClick();">0</button>
+            <button class="btn" onclick="appendValue('.'); playClick();">.</button>
+            <button class="btn accent" onclick="calculate(); playClick();">=</button>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <a href="https://www.instagram.com/sakardusteki" target="_blank">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9 26.3 26.2 58 34.4 93.9 36.2 37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg>
+                <span>Sakar Dusteki</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const historyEl = document.getElementById('history');
+        const messageEl = document.getElementById('kurdishMessage');
+        let currentExpression = '';
+        
+        const clickSound = new Audio('https://cdn.pixabay.com/download/audio/2022/03/10/audio_c97a82c326.mp3');
+        function playClick() {
+            clickSound.currentTime = 0;
+            clickSound.play();
+        }
+
+        const kurdishMessages =[
+            "Her Bijî Kurdistan!",
+            "Yek Dil, Yek Netewe!",
+            "Em Yek in, Em Kurd in!",
+            "Kurdistan, welatê me ye!",
+            "Yek Al, Yek Xewn!",
+            "Şehîd Namirin.",
+            "Azadî bo Kurdistanê!",
+            "Bijî Yekîtiya Kurdan!",
+            "Kurdistan, çavê me ye.",
+            "Yek Giyan, Yek Welat.",
+            "Em Kurd in, em li vir in!",
+            "Kurdistan yan Neman!"
+        ];
+
+        function appendValue(value) {
+            currentExpression += value;
+            display.value = currentExpression;
+        }
+
+        function clearDisplay() {
+            currentExpression = '';
+            display.value = '';
+            historyEl.innerText = ''; // Clear history when AC is pressed
+            
+            if(window.messageTimeout) {
+                clearTimeout(window.messageTimeout);
+                messageEl.style.opacity = 0;
+                messageEl.style.animation = 'none';
+            }
+        }
+
+        function squareRoot() {
+            try {
+                historyEl.innerText = '√(' + currentExpression + ') =';
+                currentExpression = String(Math.sqrt(eval(currentExpression)));
+            } catch { currentExpression = 'Error'; }
+            display.value = currentExpression;
+        }
+        
+        function calculate() {
+            // SPECIAL 2+2=1 EASTER EGG!
+            if (currentExpression === '2+2') {
+                historyEl.innerText = '2+2 ='; // Move 2+2 to the top small text
+                currentExpression = '1';
+                display.value = currentExpression;
+
+                if(window.messageTimeout) clearTimeout(window.messageTimeout);
+                
+                let cycleIndex = 0;
+                
+                function playNextMessage() {
+                    if (cycleIndex >= kurdishMessages.length) {
+                        messageEl.style.opacity = 0;
+                        return; 
+                    }
+                    
+                    messageEl.innerText = kurdishMessages[cycleIndex];
+                    
+                    messageEl.style.animation = 'none';
+                    void messageEl.offsetWidth; 
+                    messageEl.style.animation = 'cycleFade 2.5s ease-in-out forwards'; // Exactly 2.5s
+                    
+                    cycleIndex++;
+                    window.messageTimeout = setTimeout(playNextMessage, 2500);
+                }
+                
+                playNextMessage();
+                return;
+            }
+
+            // Normal Calculation
+            try {
+                historyEl.innerText = currentExpression + ' ='; // Move normal calculations to top too
+                let evalExpression = currentExpression.replace(/×/g, '*').replace(/÷/g, '/');
+                currentExpression = String(eval(evalExpression));
+            } catch (error) {
+                currentExpression = 'Error';
+            }
+            display.value = currentExpression;
+        }
+    </script>
+</body>
+</html>
